@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>きらめき歴史カード iPhone対応版</title>
+<style>
+body{
+  margin:0;padding:16px;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+  background:linear-gradient(135deg,#fff1f7,#f5f3ff);
+  color:#334155;
+}
+.wrap{max-width:720px;margin:0 auto}
+.header{background:#ffffffcc;border-radius:28px;padding:20px;box-shadow:0 10px 28px #e879b933}
+h1{margin:4px 0;font-size:32px;color:#1f2937}
+p{line-height:1.7}
+.stats{display:flex;gap:8px;margin-top:12px}
+.stat{flex:1;background:#fce7f3;border-radius:18px;padding:10px;text-align:center;font-weight:800}
+.stat b{display:block;font-size:24px;color:#db2777}
+.card{margin-top:16px;background:white;border-radius:30px;box-shadow:0 14px 36px #e879b933;overflow:hidden}
+.ribbon{background:linear-gradient(90deg,#fbcfe8,#ddd6fe);padding:14px 18px;font-weight:900;color:#db2777;display:flex;justify-content:space-between}
+.inner{padding:20px}
+.flash{min-height:280px;border:3px dashed #fbcfe8;border-radius:28px;background:#fff7fb;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.label{font-weight:900;color:#ec4899;margin-bottom:14px}
+#text{font-weight:900;font-size:22px;line-height:1.65;color:#1f2937}
+.answer{font-size:36px!important;color:#db2777!important}
+button{border:0;border-radius:999px;padding:14px 18px;font-weight:900;font-size:16px;background:white;box-shadow:0 6px 16px #94a3b833;color:#475569}
+.primary{background:#ec4899;color:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.progress{height:12px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin-top:14px}
+#bar{height:100%;width:3%;background:linear-gradient(90deg,#f472b6,#a78bfa)}
+.option{width:100%;margin:6px 0;border-radius:18px;white-space:normal;line-height:1.5}
+.correct{background:#fce7f3;color:#be185d;border:2px solid #f472b6}
+.note{background:#f5f3ff;border-radius:18px;padding:12px;margin-top:12px;font-weight:700;color:#64748b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div style="font-weight:900;color:#ec4899">✨ かわいい暗記アプリ</div>
+    <h1>きらめき歴史カード</h1>
+    <p>産業革命まわりの重要語句を、カードと4択でチェック♡</p>
+    <div class="stats">
+      <div class="stat"><b id="num">1</b><span>/ 30問</span></div>
+      <div class="stat"><b id="done">0</b><span>できた</span></div>
+      <div class="stat"><b id="streak">0</b><span>連続</span></div>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="primary" id="cardBtn" type="button">📖 カード</button>
+    <button id="quizBtn" type="button">🏆 4択</button>
+    <button id="resetBtn" type="button">↻ リセット</button>
+  </div>
+
+  <div class="card">
+    <div class="ribbon"><span id="no">No. 1</span><span id="emoji">🌸</span></div>
+    <div class="inner">
+      <div id="cardArea">
+        <div class="flash" id="flash">
+          <div class="label" id="label">問題</div>
+          <div id="text">ワットが大幅に改良し、ピストンの往復運動を回転運動に変えることに成功した動力源は何ですか？</div>
+          <div class="note">タップで答えを見る</div>
+        </div>
+        <div class="row">
+          <button id="again" type="button">もう一回</button>
+          <button class="primary" id="known" type="button">覚えた♡</button>
+        </div>
+      </div>
+      <div id="quizArea" style="display:none">
+        <div class="flash" style="min-height:140px"><div id="qtext" style="font-weight:900;font-size:20px;line-height:1.6"></div></div>
+        <div id="options" style="margin-top:12px"></div>
+        <div id="feedback" class="note" style="display:none;text-align:center"></div>
+      </div>
+      <div class="row">
+        <button id="prev" type="button">前へ</button>
+        <button id="next" type="button">次へ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var cards = [{"q": "ワットが大幅に改良し、ピストンの往復運動を回転運動に変えることに成功した動力源は何ですか？", "a": "蒸気機関"}, {"q": "18世紀のイギリスにおいて、農業中心の社会から工業中心の社会へ転換した変化を何といいますか？", "a": "産業革命"}, {"q": "産業革命期、工業生産において圧倒的な優位に立ち、世界経済の中心となったイギリスは何と呼ばれましたか？", "a": "世界の工場"}, {"q": "欧州諸国が植民地で行った、奴隷などを労働力として単一の作物を大規模に栽培する農園を何といいますか？", "a": "プランテーション"}, {"q": "プランテーションの経営者が利益を優先し、休耕地を設けず同じ土地で栽培し続けたことで生じた環境問題は何ですか？", "a": "土地の生産力の衰退（自然破壊）"}, {"q": "資本家が労働者を雇い、自由な取り引きで利潤の拡大を目指す経済の仕組みを何といいますか？", "a": "資本主義"}, {"q": "労働者の団結を禁じた法律が廃止され、賃金や労働時間の改善を求めて労働者がつくった組織を何といいますか？", "a": "労働組合"}, {"q": "産業革命によって資本家と労働者の間に生じた、失業・貧困・劣悪な労働条件などの問題を何といいますか？", "a": "社会問題"}, {"q": "社会問題の解決を目指し、生産手段を社会全体の共有にしようとする思想を何といいますか？", "a": "社会主義"}, {"q": "社会主義思想を代表する人物で、『資本論』を著したドイツの思想家は誰ですか？", "a": "マルクス"}, {"q": "政府が経済活動にできるだけ介入せず、民間の自由な競争に任せるという経済思想を何といいますか？", "a": "自由放任主義"}, {"q": "産業革命により人口が都市に集中したことで、住環境の悪化や衛生問題などが発生した現象を何といいますか？", "a": "都市問題"}, {"q": "19世紀にイギリスで、労働者が政治的権利を求めて行った運動を何といいますか？", "a": "チャーティスト運動"}, {"q": "チャーティスト運動で労働者たちが要求した、男性普通選挙などを含む文書を何といいますか？", "a": "人民憲章"}, {"q": "18世紀末にアメリカで綿花から種を取り除く作業を効率化した機械を何といいますか？", "a": "綿繰り機"}, {"q": "綿繰り機を発明したアメリカの発明家は誰ですか？", "a": "ホイットニー"}, {"q": "18世紀にイギリスで紡績機械を発明し、綿工業の発展に貢献した人物の一人で、水力紡績機を発明したのは誰ですか？", "a": "アークライト"}, {"q": "18世紀にジェニー紡績機を発明した人物は誰ですか？", "a": "ハーグリーブズ"}, {"q": "蒸気機関を利用した交通機関として、19世紀に発達した陸上交通の代表は何ですか？", "a": "鉄道"}, {"q": "蒸気機関を利用した交通機関として、19世紀に発達した水上交通の代表は何ですか？", "a": "蒸気船"}, {"q": "産業革命の進展により、機械による大量生産が進んだ結果、手工業から何へと生産方式が変化しましたか？", "a": "工場制機械工業"}, {"q": "工場制機械工業のもとで、資本家に雇われて賃金を受け取る人々を何といいますか？", "a": "賃金労働者"}, {"q": "資本主義経済の発展により、資本をもとに工場や機械を所有する人々を何といいますか？", "a": "資本家"}, {"q": "産業革命後、イギリスが世界中に商品を輸出し、植民地から原料を輸入することで発展した貿易体制を何といいますか？", "a": "世界市場"}, {"q": "19世紀にイギリスで、穀物の輸入を制限して地主を保護していた法律を何といいますか？", "a": "穀物法"}, {"q": "穀物法の廃止などを通じて、イギリスで進められた貿易政策は何ですか？", "a": "自由貿易"}, {"q": "19世紀のイギリスで、工場労働者の長時間労働や児童労働を制限するために制定された法律を何といいますか？", "a": "工場法"}, {"q": "産業革命の進展で、工場や住宅から出る煙や汚水によって生じた問題を何といいますか？", "a": "公害"}, {"q": "産業革命により、手工業者が機械に仕事を奪われたとして機械を打ちこわした運動を何といいますか？", "a": "ラッダイト運動"}, {"q": "イギリスで産業革命が最初に起こった背景として、石炭や鉄鉱石が豊富だったことに加え、植民地から何を得られたことが重要でしたか？", "a": "原料と市場"}];
+var emojis = ["🌸","💎","🧁","🎀","🌟","🫧","🍓","🦄"];
+var i=0, flipped=false, mode="card", done={}, streak=0;
+
+function el(id){return document.getElementById(id)}
+function shuffle(a){return a.slice().sort(function(){return Math.random()-0.5})}
+
+function updateTop(){
+  el("num").textContent = i+1;
+  el("no").textContent = "No. " + (i+1);
+  el("emoji").textContent = emojis[i % emojis.length];
+  el("done").textContent = Object.keys(done).filter(function(k){return done[k]}).length;
+  el("streak").textContent = streak;
+  el("bar").style.width = Math.round(((i+1)/cards.length)*100) + "%";
+}
+
+function showCard(){
+  mode="card"; flipped=false;
+  el("cardArea").style.display="block";
+  el("quizArea").style.display="none";
+  el("cardBtn").className="primary";
+  el("quizBtn").className="";
+  renderCard();
+}
+
+function showQuiz(){
+  mode="quiz"; flipped=false;
+  el("cardArea").style.display="none";
+  el("quizArea").style.display="block";
+  el("cardBtn").className="";
+  el("quizBtn").className="primary";
+  renderQuiz();
+}
+
+function renderCard(){
+  updateTop();
+  el("label").textContent = flipped ? "答え" : "問題";
+  el("text").textContent = flipped ? cards[i].a : cards[i].q;
+  el("text").className = flipped ? "answer" : "";
+}
+
+function renderQuiz(){
+  updateTop();
+  el("feedback").style.display="none";
+  el("qtext").textContent = cards[i].q;
+  var wrong = shuffle(cards.filter(function(c){return c.a !== cards[i].a})).slice(0,3).map(function(c){return c.a});
+  var opts = shuffle([cards[i].a].concat(wrong));
+  el("options").innerHTML = "";
+  opts.forEach(function(opt){
+    var b=document.createElement("button");
+    b.type="button";
+    b.className="option";
+    b.textContent=opt;
+    b.onclick=function(){answer(opt)};
+    el("options").appendChild(b);
+  });
+}
+
+function answer(opt){
+  var ok = opt === cards[i].a;
+  done[i]=ok;
+  streak = ok ? streak+1 : 0;
+  var buttons = el("options").getElementsByTagName("button");
+  for(var n=0;n<buttons.length;n++){
+    buttons[n].disabled=true;
+    if(buttons[n].textContent === cards[i].a) buttons[n].className="option correct";
+  }
+  el("feedback").style.display="block";
+  el("feedback").innerHTML = ok ? "💖 正解！すごい♡" : "答えは <b style='color:#db2777'>" + cards[i].a + "</b> だよ";
+  updateTop();
+}
+
+function next(){
+  i=(i+1)%cards.length; flipped=false;
+  mode==="quiz" ? renderQuiz() : renderCard();
+}
+function prev(){
+  i=(i-1+cards.length)%cards.length; flipped=false;
+  mode==="quiz" ? renderQuiz() : renderCard();
+}
+
+el("flash").onclick=function(){flipped=!flipped;renderCard()};
+el("known").onclick=function(){done[i]=true;streak++;next()};
+el("again").onclick=function(){done[i]=false;streak=0;next()};
+el("next").onclick=next;
+el("prev").onclick=prev;
+el("cardBtn").onclick=showCard;
+el("quizBtn").onclick=showQuiz;
+el("resetBtn").onclick=function(){i=0;flipped=false;done={};streak=0;showCard()};
+renderCard();
+</script>
+</body>
+</html>
